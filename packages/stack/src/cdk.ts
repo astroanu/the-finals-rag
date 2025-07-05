@@ -13,7 +13,7 @@ import { getEnvVar } from './lib/config/env'
         },
         tags: {
             Environment: getEnvVar('STAGE'),
-            Prject: getEnvVar('APP_NAME'),
+            Project: getEnvVar('APP_NAME'),
         },
     }
 

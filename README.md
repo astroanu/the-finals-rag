@@ -1,1 +1,1 @@
-# minerva
+# the-finals-ai

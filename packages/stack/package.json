@@ -1,5 +1,5 @@
 {
-    "name": "@minerva/stack",
+    "name": "@the-finals-ai/stack",
     "version": "0.1.0",
     "bin": "src/main.js",
     "type": "module",
