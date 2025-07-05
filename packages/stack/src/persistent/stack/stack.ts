@@ -22,7 +22,9 @@ export class PersistentStack extends cdk.NestedStack {
             billingMode: BillingMode.PAY_PER_REQUEST,
             deletionProtection: false,
             removalPolicy: cdk.RemovalPolicy.DESTROY,
-            pointInTimeRecovery: true,
+            pointInTimeRecoverySpecification: {
+                pointInTimeRecoveryEnabled: true,
+            },
         })
 
         this.dynamoDbTable.addGlobalSecondaryIndex({

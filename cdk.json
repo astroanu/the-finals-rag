@@ -1,7 +1,6 @@
 {
-    "app": "npx ts-node --prefer-ts-exts stack/cdk.ts",
+    "app": "npx tsx ./packages/stack/src/cdk.ts",
     "requireApproval": "never",
-    "outputsFile": "stack-output.json",
     "watch": {
         "include": ["**"],
         "exclude": [

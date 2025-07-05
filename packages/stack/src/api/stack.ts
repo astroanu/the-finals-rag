@@ -30,7 +30,7 @@ export class ApiStack extends cdk.NestedStack {
         // -
 
         const getTestLambda = createLambdaFunction(this, 'GetTestLambda', {
-            entry: path.join(import.meta.dirname, '../functions/get-test.ts'),
+            entry: path.join(import.meta.dirname, './functions/get-test.ts'),
             environment: {
                 TABLE_NAME: params.dynamoDbTable.tableName,
             },

@@ -1,7 +1,7 @@
 import { Duration } from 'aws-cdk-lib'
 import { Runtime } from 'aws-cdk-lib/aws-lambda'
 import { NodejsFunctionProps, NodejsFunction } from 'aws-cdk-lib/aws-lambda-nodejs'
-import { RetentionDays } from 'aws-cdk-lib/aws-logs'
+import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs'
 import { Construct } from 'constructs'
 import { getEnvVar } from '../config'
 
@@ -13,7 +13,9 @@ export function createLambdaFunction(
     const nodeJsFunction = new NodejsFunction(scope, getFullFunctionName(functionName), {
         runtime: Runtime.NODEJS_20_X,
         timeout: Duration.seconds(30),
-        logRetention: RetentionDays.ONE_WEEK,
+        logGroup: new LogGroup(scope, `${getFullFunctionName(functionName)}LogGroup`, {
+            retention: RetentionDays.ONE_WEEK,
+        }),
         logRetentionRetryOptions: {
             maxRetries: 10,
         },
