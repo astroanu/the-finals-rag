@@ -1,0 +1,9 @@
+{
+    "extends": "@tsconfig/node22/tsconfig.json",
+    "compilerOptions": {
+        "baseUrl": ".",
+        "paths": {
+            "@minerva/stack": ["packages/stack/src/index.ts"]
+        }
+    }
+}

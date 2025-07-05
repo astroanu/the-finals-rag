@@ -1,0 +1,19 @@
+*.js
+!jest.config.js
+!eslint.config.js
+tsconfig.tsbuildinfo
+*.d.ts
+node_modules
+.nx
+
+# CDK asset staging directory
+.cdk.staging
+cdk.out
+cdk.context.json
+
+# Junk
+.DS_Store
+
+# CDK
+cdk.context.json
+stack-output*.json

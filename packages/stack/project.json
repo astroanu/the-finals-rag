@@ -1,0 +1,35 @@
+{
+    "name": "stack",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "packages/stack/src",
+    "projectType": "library",
+    "targets": {
+        "lint": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "eslint packages/stack"
+            }
+        },
+        "deploy": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "sh bin/deploy"
+            }
+        },
+        "test": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "vitest run",
+                "cwd": "packages/stack"
+            }
+        },
+        "update-snapshots": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "vitest run -u",
+                "cwd": "packages/stack"
+            }
+        }
+    },
+    "tags": []
+}
