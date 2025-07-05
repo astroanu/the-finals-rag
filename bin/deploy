@@ -1,0 +1,6 @@
+#!/usr/bin/
+
+source bin/env-init
+
+# Deploy
+npm run cdk deploy

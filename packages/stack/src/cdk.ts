@@ -17,7 +17,7 @@ import { getEnvVar } from './lib/config/env'
         },
     }
 
-    return new MainStack(app, `MainStack${getEnvVar('STAGE')}`, {
+    return new MainStack(app, `${getEnvVar('APP_NAME')}Stack${getEnvVar('STAGE')}`, {
         description: `Main Stack for ${getEnvVar('APP_NAME')}`,
         ...stackProps,
     })

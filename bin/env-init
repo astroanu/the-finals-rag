@@ -1,0 +1,10 @@
+# Initialize env vars
+source env/$1
+
+export AWS_PROFILE=$AWS_PROFILE
+export AWS_ACCOUNT=$AWS_ACCOUNT
+export AWS_REGION=$AWS_REGION
+
+export APP_NAME=$APP_NAME
+export STAGE=$STAGE
+export DOMAIN=$DOMAIN

@@ -8,9 +8,9 @@
         "build": "nx run-many --target build",
         "format": "prettier . --write",
         "lint": "nx run-many --target lint",
-        "deploy:loc": "nx run-many --output-style=stream --target deploy --args=./env/.env.loc",
-        "deploy:dev": "nx run-many --output-style=stream --target deploy --args=./env/.env.dev",
-        "deploy:prd": "nx run-many --output-style=stream --target deploy --args=./env/.env.prd",
+        "deploy:loc": "nx run-many --output-style=stream --target deploy --args=.env.loc",
+        "deploy:dev": "nx run-many --output-style=stream --target deploy --args=.env.dev",
+        "deploy:prd": "nx run-many --output-style=stream --target deploy --args=.env.prd",
         "test": "nx run-many --target test",
         "test:update": "nx run-many --target update-snapshots"
     },
