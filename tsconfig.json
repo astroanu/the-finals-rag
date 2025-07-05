@@ -3,7 +3,7 @@
     "compilerOptions": {
         "baseUrl": ".",
         "paths": {
-            "@minerva/stack": ["packages/stack/src/index.ts"]
+            "@the-finals-ai/stack": ["packages/stack/src/index.ts"]
         }
     }
 }

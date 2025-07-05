@@ -1,5 +1,5 @@
 {
-    "name": "minerva",
+    "name": "the-finals-ai",
     "version": "0.1.0",
     "type": "module",
     "scripts": {
@@ -15,7 +15,6 @@
         "test:update": "nx run-many --target update-snapshots"
     },
     "workspaces": [
-        "packages/minerva",
         "packages/stack"
     ],
     "devDependencies": {
