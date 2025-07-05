@@ -1,9 +1,3 @@
 {
-  "acknowledged-issue-numbers": [
-    34892
-  ],
-  "hosted-zone:account=275325693774:domainName=openstage.link:region=us-east-1": {
-    "Id": "/hostedzone/Z00637752M9TZVQ0YYH4H",
-    "Name": "openstage.link."
-  }
+    "acknowledged-issue-numbers": [34892]
 }

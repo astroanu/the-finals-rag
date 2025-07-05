@@ -17,4 +17,3 @@ cdk.context.json
 # CDK
 cdk.context.json
 stack-output*.json
-!cdk.context.json
