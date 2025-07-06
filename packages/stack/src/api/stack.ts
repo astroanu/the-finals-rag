@@ -32,12 +32,12 @@ export class ApiStack extends cdk.NestedStack {
         const putContentLambda = createLambdaFunction(this, 'PutContentLambda', {
             entry: path.join(import.meta.dirname, './functions/put-content.ts'),
             environment: {
-                PROCESS_VIDEOS_QUEUE: params.processVideosQueue.queueName,
+                PROCESS_VIDEOS_QUEUE_URL: params.processVideosQueue.queueUrl,
             },
         })
 
         params.processVideosQueue.grantSendMessages(putContentLambda)
 
-        postsRoute.addMethod('POST', new LambdaIntegration(putContentLambda))
+        postsRoute.addMethod('PUT', new LambdaIntegration(putContentLambda))
     }
 }
