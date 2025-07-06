@@ -39,11 +39,10 @@ export class DataProcessingStack extends cdk.NestedStack {
             events: [
                 new SqsEventSource(params.processVideosQueue, {
                     batchSize: 1,
-                    maxConcurrency: 1,
+                    maxConcurrency: 2,
                 }),
             ],
             environment: {
-                AWS_REGION: getEnvVar('AWS_REGION'),
                 PROCESS_VIDEOS_QUEUE: params.processVideosQueue.queueName,
                 EXTRACTED_AUDIO_BUCKET: params.extractedAudioBucket.bucketName,
             },
