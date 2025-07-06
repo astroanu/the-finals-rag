@@ -22,7 +22,8 @@ export class MainStack extends Stack {
                 ...stackProps,
             },
             {
-                dynamoDbTable: persistentStack.dynamoDbTable,
+                processVideosQueue: persistentStack.processVideosQueue,
+                extractedAudioBucket: persistentStack.extractedAudioBucket,
             }
         )
 
@@ -34,7 +35,7 @@ export class MainStack extends Stack {
                 ...stackProps,
             },
             {
-                dynamoDbTable: persistentStack.dynamoDbTable,
+                processVideosQueue: persistentStack.processVideosQueue,
             }
         )
 
