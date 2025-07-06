@@ -30,6 +30,7 @@ export function createApiGateway(scope: Construct, params: {}) {
             allowMethods: RESPONSE_HEADERS['Access-Control-Allow-Methods'].split(','),
             allowHeaders: RESPONSE_HEADERS['Access-Control-Allow-Headers'].split(','),
         },
+        ...params,
     })
 
     new ARecord(scope, 'ApiDns', {
