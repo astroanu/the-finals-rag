@@ -24,6 +24,7 @@ export class MainStack extends Stack {
             {
                 processVideosQueue: persistentStack.processVideosQueue,
                 extractedAudioBucket: persistentStack.extractedAudioBucket,
+                extractedTranscriptionsBucket: persistentStack.extractedTranscriptionsBucket,
             }
         )
 

@@ -3,7 +3,7 @@ import { getEnvVar, RESPONSE_HEADERS } from '../../lib/config'
 import { validateApiGatewayEvent } from '../../lib/utils/validator'
 import { PutContentRequest } from '../../lib/repository/models/request'
 import { SQSClient, SendMessageBatchCommand } from '@aws-sdk/client-sqs'
-import { v4 as uuidv4 } from 'uuid';
+import { v4 as uuidv4 } from 'uuid'
 
 export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     const validation = validateApiGatewayEvent(event, {

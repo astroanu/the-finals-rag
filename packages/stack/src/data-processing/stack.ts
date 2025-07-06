@@ -4,9 +4,15 @@ import { getEnvVar } from '../lib/config/env.js'
 import * as lambda from 'aws-cdk-lib/aws-lambda'
 import path from 'node:path'
 import fs from 'node:fs'
-import { Bucket } from 'aws-cdk-lib/aws-s3'
+import { Bucket, EventType } from 'aws-cdk-lib/aws-s3'
 import { Queue } from 'aws-cdk-lib/aws-sqs'
-import { SqsEventSource } from 'aws-cdk-lib/aws-lambda-event-sources'
+import {
+    S3EventSource,
+    S3EventSourceV2,
+    SqsEventSource,
+} from 'aws-cdk-lib/aws-lambda-event-sources'
+import { createLambdaFunction } from '../lib/cdk/lambda.js'
+import { PolicyStatement } from 'aws-cdk-lib/aws-iam'
 
 export class DataProcessingStack extends cdk.NestedStack {
     constructor(
@@ -16,6 +22,7 @@ export class DataProcessingStack extends cdk.NestedStack {
         params: {
             processVideosQueue: Queue
             extractedAudioBucket: Bucket
+            extractedTranscriptionsBucket: Bucket
         }
     ) {
         super(scope, `${getEnvVar('APP_NAME')}-${id}-${getEnvVar('STAGE')}`, stackProps)
@@ -50,5 +57,37 @@ export class DataProcessingStack extends cdk.NestedStack {
 
         params.processVideosQueue.grantConsumeMessages(processVideoFunction)
         params.extractedAudioBucket.grantWrite(processVideoFunction)
+
+        /**
+         *
+         */
+
+        const processAudioLambda = createLambdaFunction(this, 'processAudioLambda', {
+            entry: path.join(import.meta.dirname, './functions/process-audio.ts'),
+            events: [
+                new S3EventSourceV2(
+                    Bucket.fromBucketName(
+                        this,
+                        'ProcessedAudiBucket',
+                        params.extractedAudioBucket.bucketName
+                    ),
+                    {
+                        events: [EventType.OBJECT_CREATED_PUT],
+                    }
+                ),
+            ],
+            environment: {
+                EXTRACTED_TRANSCRIPTIONS_BUCKET: params.extractedTranscriptionsBucket.bucketName,
+            },
+        })
+
+        params.extractedAudioBucket.grantReadWrite(processAudioLambda)
+
+        processAudioLambda.addToRolePolicy(
+            new PolicyStatement({
+                actions: ['transcribe:StartTranscriptionJob'],
+                resources: ['*'],
+            })
+        )
     }
 }

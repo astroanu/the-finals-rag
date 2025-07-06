@@ -16,7 +16,7 @@ def lambda_handler(event, context):
 
 def process_message(message):
     video_url = message.get('url')
-    s3_bucket = os.getenv('HOME')
+    s3_bucket = os.getenv('EXTRACTED_AUDIO_BUCKET')
 
     yt_dlp_path = '/opt/lib/yt-dlp'
     ffmpeg_path = '/opt/lib/ffmpeg'
@@ -27,7 +27,7 @@ def process_message(message):
     fileId = uuid.uuid4().hex
 
     output_audio = f"/tmp/{fileId}.mp3"
-    output_info = f"/tmp/{fileId}.json"
+    output_info = f"/tmp/video.json"
 
     os.system(f"cp {cookies_path} {tmp_cookies_path}")
     os.system(f"ls /tmp")

@@ -7,6 +7,7 @@ import { Bucket } from 'aws-cdk-lib/aws-s3'
 export class PersistentStack extends cdk.NestedStack {
     public processVideosQueue: Queue
     public extractedAudioBucket: Bucket
+    public extractedTranscriptionsBucket: Bucket
 
     constructor(scope: Construct, id: string, props: cdk.NestedStackProps) {
         super(scope, `${getEnvVar('APP_NAME')}-${id}-${getEnvVar('STAGE')}`, props)
@@ -15,7 +16,19 @@ export class PersistentStack extends cdk.NestedStack {
             removalPolicy: cdk.RemovalPolicy.DESTROY,
         })
 
+        this.extractedTranscriptionsBucket = new Bucket(this, 'ExtractedTranscriptionBucket', {
+            removalPolicy: cdk.RemovalPolicy.DESTROY,
+        })
+
+        const processVideosDLQ = new Queue(this, 'ProcessVideosDLQ', {
+            visibilityTimeout: cdk.Duration.minutes(10),
+        })
+
         this.processVideosQueue = new Queue(this, 'ProcessVideosQueue', {
+            deadLetterQueue: {
+                queue: processVideosDLQ,
+                maxReceiveCount: 1,
+            },
             visibilityTimeout: cdk.Duration.minutes(10),
         })
     }
