@@ -1,1 +1,1 @@
-export * from './stack/index'
+export * from './stack'
