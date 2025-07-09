@@ -1,7 +1,7 @@
 import os
 import subprocess
 import boto3
-import uuid
+import hashlib
 import json
 
 s3_client = boto3.client('s3')
@@ -23,7 +23,7 @@ def process_message(message):
     cookies_path = '/opt/lib/cookies.txt'
     tmp_cookies_path = '/tmp/cookies.txt'
 
-    fileId = uuid.uuid4().hex
+    fileId = hashlib.md5(video_url.encode("utf-8")).hexdigest()
 
     output_video = f"/tmp/{fileId}.mp4"
     output_audio = f"/tmp/{fileId}.mp3"

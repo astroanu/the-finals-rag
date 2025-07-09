@@ -57,17 +57,24 @@ export class PersistentStack extends cdk.NestedStack {
                         }),
                     ],
                 }),
+                Bedrock: new iam.PolicyDocument({
+                    statements: [
+                        new iam.PolicyStatement({
+                            actions: ['bedrock:InvokeModel'],
+                            resources: [getEnvVar('KB_EMBEDDING_MODEL_ARN')],
+                        }),
+                    ],
+                }),
             },
         })
 
         const knowledgeBase = new bedrock.CfnKnowledgeBase(this, 'KnowledgeBase', {
-            name: `${getEnvVar('APP_NAME')}${getEnvVar('STAGE')}KB`,
+            name: `${getEnvVar('APP_NAME')}${getEnvVar('STAGE')}`,
             roleArn: knowledgeBaseRole.roleArn,
             knowledgeBaseConfiguration: {
                 type: 'VECTOR',
                 vectorKnowledgeBaseConfiguration: {
-                    embeddingModelArn:
-                        'arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0',
+                    embeddingModelArn: getEnvVar('KB_EMBEDDING_MODEL_ARN'),
                 },
             },
             storageConfiguration: {
