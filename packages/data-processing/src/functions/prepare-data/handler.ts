@@ -42,7 +42,7 @@ export async function handler(event: S3Event): Promise<any> {
             return await s3Client.send(
                 new PutObjectCommand({
                     Bucket: getEnvVar('KNOWLEDGE_BASE_SOURCE_BUCKET'),
-                    Key: `video${record.s3.object.key.replace('transcribe', '')}`,
+                    Key: `${record.s3.object.key.replace('transcribe', 'video').replace('.json', '.txt')}`,
                     Body: createData(transcript, info),
                 })
             )
