@@ -21,8 +21,7 @@ export class DataProcessingStack extends cdk.NestedStack {
         stackProps: cdk.NestedStackProps,
         params: {
             processVideosQueue: Queue
-            extractedAudioBucket: Bucket
-            extractedTranscriptionsBucket: Bucket
+            audioIngestionBucket: Bucket
             knowledgeBaseSourceBucket: Bucket
         }
     ) {
@@ -52,12 +51,22 @@ export class DataProcessingStack extends cdk.NestedStack {
             ],
             environment: {
                 PROCESS_VIDEOS_QUEUE: params.processVideosQueue.queueName,
-                EXTRACTED_AUDIO_BUCKET: params.extractedAudioBucket.bucketName,
+                AUDIO_INGESTION_BUCKET: params.audioIngestionBucket.bucketName,
             },
         })
 
         params.processVideosQueue.grantConsumeMessages(processVideoFunction)
-        params.extractedAudioBucket.grantWrite(processVideoFunction)
+        params.audioIngestionBucket.grantWrite(processVideoFunction)
+
+        /**
+         *
+         */
+
+        const ingestionBucketEventSource = Bucket.fromBucketName(
+            this,
+            'IngestionBucketEventSource',
+            params.audioIngestionBucket.bucketName
+        )
 
         /**
          *
@@ -66,23 +75,22 @@ export class DataProcessingStack extends cdk.NestedStack {
         const processAudioLambda = createLambdaFunction(this, 'ProcessAudioLambda', {
             entry: path.join(import.meta.dirname, './functions/process-audio.ts'),
             events: [
-                new S3EventSourceV2(
-                    Bucket.fromBucketName(
-                        this,
-                        'ProcessedAudioBucket',
-                        params.extractedAudioBucket.bucketName
-                    ),
-                    {
-                        events: [EventType.OBJECT_CREATED],
-                    }
-                ),
+                new S3EventSourceV2(ingestionBucketEventSource, {
+                    events: [EventType.OBJECT_CREATED],
+                    filters: [
+                        {
+                            prefix: 'audio/',
+                            suffix: '.mp3',
+                        },
+                    ],
+                }),
             ],
             environment: {
-                EXTRACTED_TRANSCRIPTIONS_BUCKET: params.extractedTranscriptionsBucket.bucketName,
+                AUDIO_INGESTION_BUCKET: params.audioIngestionBucket.bucketName,
             },
         })
 
-        params.extractedAudioBucket.grantReadWrite(processAudioLambda)
+        params.audioIngestionBucket.grantReadWrite(processAudioLambda)
 
         processAudioLambda.addToRolePolicy(
             new PolicyStatement({
@@ -97,27 +105,25 @@ export class DataProcessingStack extends cdk.NestedStack {
 
         const prepareDataLambda = createLambdaFunction(this, 'PrepareDataLambda', {
             entry: path.join(import.meta.dirname, './functions/prepare-data.ts'),
+            timeout: cdk.Duration.minutes(2),
             events: [
-                new S3EventSourceV2(
-                    Bucket.fromBucketName(
-                        this,
-                        'ExtractedTranscriptionsBucket',
-                        params.extractedTranscriptionsBucket.bucketName
-                    ),
-                    {
-                        events: [EventType.OBJECT_CREATED],
-                    }
-                ),
+                new S3EventSourceV2(ingestionBucketEventSource, {
+                    events: [EventType.OBJECT_CREATED],
+                    filters: [
+                        {
+                            prefix: 'transcribe/',
+                            suffix: '.json', // transcription output file
+                        },
+                    ],
+                }),
             ],
             environment: {
-                EXTRACTED_TRANSCRIPTIONS_BUCKET: params.extractedTranscriptionsBucket.bucketName,
-                EXTRACTED_AUDIO_BUCKET: params.extractedAudioBucket.bucketName,
+                AUDIO_INGESTION_BUCKET: params.audioIngestionBucket.bucketName,
                 KNOWLEDGE_BASE_SOURCE_BUCKET: params.knowledgeBaseSourceBucket.bucketName,
             },
         })
 
-        params.extractedTranscriptionsBucket.grantReadWrite(prepareDataLambda)
-        params.extractedAudioBucket.grantReadWrite(prepareDataLambda)
+        params.audioIngestionBucket.grantReadWrite(prepareDataLambda)
         params.knowledgeBaseSourceBucket.grantReadWrite(prepareDataLambda)
     }
 }

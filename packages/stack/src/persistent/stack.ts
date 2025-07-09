@@ -6,25 +6,18 @@ import { Bucket } from 'aws-cdk-lib/aws-s3'
 
 export class PersistentStack extends cdk.NestedStack {
     public processVideosQueue: Queue
-    public extractedAudioBucket: Bucket
-    public extractedTranscriptionsBucket: Bucket
+    public audioIngestionBucket: Bucket
     public knowledgeBaseSourceBucket: Bucket
 
     constructor(scope: Construct, id: string, props: cdk.NestedStackProps) {
         super(scope, `${getEnvVar('APP_NAME')}-${id}-${getEnvVar('STAGE')}`, props)
 
-        this.extractedAudioBucket = new Bucket(this, 'ExtractedAudioBucket', {
+        this.audioIngestionBucket = new Bucket(this, 'AudioIngestionBucket', {
             removalPolicy: cdk.RemovalPolicy.DESTROY,
-            autoDeleteObjects: true,
-        })
-
-        this.extractedTranscriptionsBucket = new Bucket(this, 'ExtractedTranscriptionBucket', {
-            removalPolicy: cdk.RemovalPolicy.DESTROY,
-            autoDeleteObjects: true,
         })
 
         this.knowledgeBaseSourceBucket = new Bucket(this, 'KnowledgeBaseSourceBucket', {
-            removalPolicy: cdk.RemovalPolicy.RETAIN,
+            removalPolicy: cdk.RemovalPolicy.DESTROY,
         })
 
         const processVideosDLQ = new Queue(this, 'ProcessVideosDLQ', {

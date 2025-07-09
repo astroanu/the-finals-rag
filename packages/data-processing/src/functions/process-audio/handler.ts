@@ -11,14 +11,17 @@ export async function handler(event: S3Event): Promise<any> {
 
             console.log('s3Url', s3Url)
 
+            const jobName = record.s3.object.key.replace('audio/', '')
+
             return transcribeClient.send(
                 new StartTranscriptionJobCommand({
-                    TranscriptionJobName: record.s3.object.key,
+                    TranscriptionJobName: jobName,
                     LanguageCode: 'en-US',
                     Media: {
                         MediaFileUri: s3Url,
                     },
-                    OutputBucketName: getEnvVar('EXTRACTED_TRANSCRIPTIONS_BUCKET'),
+                    OutputBucketName: getEnvVar('AUDIO_INGESTION_BUCKET'),
+                    OutputKey: `transcribe/${jobName.replace('.mp3', '.json')}`,
                 })
             )
         })
