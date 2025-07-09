@@ -3,6 +3,8 @@ import { Construct } from 'constructs'
 import { getEnvVar } from '../lib/config'
 import { Queue } from 'aws-cdk-lib/aws-sqs'
 import { Bucket } from 'aws-cdk-lib/aws-s3'
+import * as bedrock from 'aws-cdk-lib/aws-bedrock'
+import * as iam from 'aws-cdk-lib/aws-iam'
 
 export class PersistentStack extends cdk.NestedStack {
     public processVideosQueue: Queue
@@ -30,6 +32,66 @@ export class PersistentStack extends cdk.NestedStack {
                 maxReceiveCount: 1,
             },
             visibilityTimeout: cdk.Duration.minutes(10),
+        })
+
+        const knowledgeBaseRole = new iam.Role(this, 'KnowledgeBaseRole', {
+            assumedBy: new iam.ServicePrincipal('bedrock.amazonaws.com'),
+            description: 'IAM role for Bedrock Knowledge Base',
+            inlinePolicies: {
+                S3Policy: new iam.PolicyDocument({
+                    statements: [
+                        new iam.PolicyStatement({
+                            actions: ['s3:GetObject', 's3:ListBucket'],
+                            resources: [
+                                this.knowledgeBaseSourceBucket.bucketArn,
+                                `${this.knowledgeBaseSourceBucket.bucketArn}/*`,
+                            ],
+                        }),
+                    ],
+                }),
+                SecretsManager: new iam.PolicyDocument({
+                    statements: [
+                        new iam.PolicyStatement({
+                            actions: ['secretsmanager:GetSecretValue'],
+                            resources: [getEnvVar('PINECONE_CONN_SECRET_ARN')],
+                        }),
+                    ],
+                }),
+            },
+        })
+
+        const knowledgeBase = new bedrock.CfnKnowledgeBase(this, 'KnowledgeBase', {
+            name: `${getEnvVar('APP_NAME')}${getEnvVar('STAGE')}KB`,
+            roleArn: knowledgeBaseRole.roleArn,
+            knowledgeBaseConfiguration: {
+                type: 'VECTOR',
+                vectorKnowledgeBaseConfiguration: {
+                    embeddingModelArn:
+                        'arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0',
+                },
+            },
+            storageConfiguration: {
+                type: 'PINECONE',
+                pineconeConfiguration: {
+                    connectionString: getEnvVar('PINECONE_CONN'),
+                    credentialsSecretArn: getEnvVar('PINECONE_CONN_SECRET_ARN'),
+                    fieldMapping: {
+                        metadataField: 'metadata',
+                        textField: 'text',
+                    },
+                },
+            },
+        })
+
+        const dataSource = new bedrock.CfnDataSource(this, 'KnowledgeBaseDataSource', {
+            knowledgeBaseId: knowledgeBase.ref,
+            name: `${getEnvVar('APP_NAME')}${getEnvVar('STAGE')}KBDataSource`,
+            dataSourceConfiguration: {
+                type: 'S3',
+                s3Configuration: {
+                    bucketArn: this.knowledgeBaseSourceBucket.bucketArn,
+                },
+            },
         })
     }
 }
