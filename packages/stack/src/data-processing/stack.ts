@@ -23,6 +23,7 @@ export class DataProcessingStack extends cdk.NestedStack {
             processVideosQueue: Queue
             extractedAudioBucket: Bucket
             extractedTranscriptionsBucket: Bucket
+            knowledgeBaseSourceBucket: Bucket
         }
     ) {
         super(scope, `${getEnvVar('APP_NAME')}-${id}-${getEnvVar('STAGE')}`, stackProps)
@@ -62,17 +63,17 @@ export class DataProcessingStack extends cdk.NestedStack {
          *
          */
 
-        const processAudioLambda = createLambdaFunction(this, 'processAudioLambda', {
+        const processAudioLambda = createLambdaFunction(this, 'ProcessAudioLambda', {
             entry: path.join(import.meta.dirname, './functions/process-audio.ts'),
             events: [
                 new S3EventSourceV2(
                     Bucket.fromBucketName(
                         this,
-                        'ProcessedAudiBucket',
+                        'ProcessedAudioBucket',
                         params.extractedAudioBucket.bucketName
                     ),
                     {
-                        events: [EventType.OBJECT_CREATED_PUT],
+                        events: [EventType.OBJECT_CREATED],
                     }
                 ),
             ],
@@ -89,5 +90,34 @@ export class DataProcessingStack extends cdk.NestedStack {
                 resources: ['*'],
             })
         )
+
+        /**
+         *
+         */
+
+        const prepareDataLambda = createLambdaFunction(this, 'PrepareDataLambda', {
+            entry: path.join(import.meta.dirname, './functions/prepare-data.ts'),
+            events: [
+                new S3EventSourceV2(
+                    Bucket.fromBucketName(
+                        this,
+                        'ExtractedTranscriptionsBucket',
+                        params.extractedTranscriptionsBucket.bucketName
+                    ),
+                    {
+                        events: [EventType.OBJECT_CREATED],
+                    }
+                ),
+            ],
+            environment: {
+                EXTRACTED_TRANSCRIPTIONS_BUCKET: params.extractedTranscriptionsBucket.bucketName,
+                EXTRACTED_AUDIO_BUCKET: params.extractedAudioBucket.bucketName,
+                KNOWLEDGE_BASE_SOURCE_BUCKET: params.knowledgeBaseSourceBucket.bucketName,
+            },
+        })
+
+        params.extractedTranscriptionsBucket.grantReadWrite(prepareDataLambda)
+        params.extractedAudioBucket.grantReadWrite(prepareDataLambda)
+        params.knowledgeBaseSourceBucket.grantReadWrite(prepareDataLambda)
     }
 }
