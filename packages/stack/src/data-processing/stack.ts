@@ -21,6 +21,7 @@ export class DataProcessingStack extends cdk.NestedStack {
         stackProps: cdk.NestedStackProps,
         params: {
             processVideosQueue: Queue
+            crawlerQueue: Queue
             audioIngestionBucket: Bucket
             knowledgeBaseSourceBucket: Bucket
         }
@@ -125,5 +126,29 @@ export class DataProcessingStack extends cdk.NestedStack {
 
         params.audioIngestionBucket.grantReadWrite(prepareDataLambda)
         params.knowledgeBaseSourceBucket.grantReadWrite(prepareDataLambda)
+
+        /**
+         *
+         */
+
+        const crawlerLambda = createLambdaFunction(this, 'CrawlerLambda', {
+            entry: path.join(import.meta.dirname, './functions/crawler.ts'),
+            timeout: cdk.Duration.seconds(5),
+            events: [
+                new SqsEventSource(params.crawlerQueue, {
+                    batchSize: 1,
+                    maxConcurrency: 2,
+                }),
+            ],
+            environment: {
+                CRAWLER_QUEUE: params.crawlerQueue.queueName,
+                KNOWLEDGE_BASE_SOURCE_BUCKET: params.knowledgeBaseSourceBucket.bucketName,
+            },
+        })
+
+        params.crawlerQueue.grantConsumeMessages(crawlerLambda)
+        params.crawlerQueue.grantSendMessages(crawlerLambda)
+
+        params.knowledgeBaseSourceBucket.grantReadWrite(crawlerLambda)
     }
 }

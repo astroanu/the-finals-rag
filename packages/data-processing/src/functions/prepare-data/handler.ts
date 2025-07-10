@@ -3,11 +3,12 @@ import { getEnvVar } from '../../env'
 import { GetObjectCommand, PutObjectCommand, S3 } from '@aws-sdk/client-s3'
 import { TranscribeOutput } from '../../types/transcribe'
 import { YtDlInfo } from '../../types/ytdl'
+import { createData } from './create-data'
 
 export async function handler(event: S3Event): Promise<any> {
     const s3Client = new S3()
 
-    const result = await Promise.all(
+    const result = await Promise.allSettled(
         event.Records.map(async (record) => {
             const s3Url = `s3://${record.s3.bucket.name}/${record.s3.object.key}`
 
@@ -54,20 +55,4 @@ export async function handler(event: S3Event): Promise<any> {
     return {
         batchItemFailures: [],
     }
-}
-
-function createData(transcript: TranscribeOutput, info: YtDlInfo): string {
-    return `
-        Information in this file was extracted from the web page ${info.webpage_url} by the content creator: ${info.channel}
-
-        Title: ${info.fulltitle}
-
-        Description: ${info.description}
-
-        Uploaded Date: ${info.upload_date}
-
-        Content:
-        
-        ${transcript.results.transcripts.map((item) => item.transcript).join('\n\n')}
-    `
 }

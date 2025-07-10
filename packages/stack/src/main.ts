@@ -23,6 +23,7 @@ export class MainStack extends Stack {
             },
             {
                 processVideosQueue: persistentStack.processVideosQueue,
+                crawlerQueue: persistentStack.crawlerQueue,
                 audioIngestionBucket: persistentStack.audioIngestionBucket,
                 knowledgeBaseSourceBucket: persistentStack.knowledgeBaseSourceBucket,
             }
@@ -37,6 +38,7 @@ export class MainStack extends Stack {
             },
             {
                 processVideosQueue: persistentStack.processVideosQueue,
+                crawlerQueue: persistentStack.crawlerQueue,
             }
         )
 
