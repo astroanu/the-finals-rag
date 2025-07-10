@@ -8,6 +8,7 @@ import * as iam from 'aws-cdk-lib/aws-iam'
 
 export class PersistentStack extends cdk.NestedStack {
     public processVideosQueue: Queue
+    public crawlerQueue: Queue
     public audioIngestionBucket: Bucket
     public knowledgeBaseSourceBucket: Bucket
 
@@ -32,6 +33,10 @@ export class PersistentStack extends cdk.NestedStack {
                 maxReceiveCount: 1,
             },
             visibilityTimeout: cdk.Duration.minutes(10),
+        })
+
+        this.crawlerQueue = new Queue(this, 'CrawlerQueue', {
+            visibilityTimeout: cdk.Duration.minutes(1),
         })
 
         const knowledgeBaseRole = new iam.Role(this, 'KnowledgeBaseRole', {

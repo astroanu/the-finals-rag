@@ -15,6 +15,7 @@ export class ApiStack extends cdk.NestedStack {
         stackProps: cdk.NestedStackProps,
         params: {
             processVideosQueue: Queue
+            crawlerQueue: Queue
         }
     ) {
         super(scope, `${getEnvVar('APP_NAME')}-${id}-${getEnvVar('STAGE')}`, stackProps)
@@ -23,11 +24,15 @@ export class ApiStack extends cdk.NestedStack {
 
         this.apiGateway = apiGateway.apiGateway
 
-        // -
+        /**
+         *
+         */
 
-        const postsRoute = this.apiGateway.root.addResource('content')
+        const contentRoute = this.apiGateway.root.addResource('content')
 
-        // -
+        /**
+         *
+         */
 
         const putContentLambda = createLambdaFunction(this, 'PutContentLambda', {
             entry: path.join(import.meta.dirname, './functions/put-content.ts'),
@@ -38,6 +43,26 @@ export class ApiStack extends cdk.NestedStack {
 
         params.processVideosQueue.grantSendMessages(putContentLambda)
 
-        postsRoute.addMethod('PUT', new LambdaIntegration(putContentLambda))
+        contentRoute.addMethod('PUT', new LambdaIntegration(putContentLambda))
+
+        /**
+         *
+         */
+
+        const crawlRoute = this.apiGateway.root.addResource('crawl')
+
+        /**
+         *
+         */
+        const triggerCrawlLambda = createLambdaFunction(this, 'TriggerCrawl', {
+            entry: path.join(import.meta.dirname, './functions/trigger-crawl.ts'),
+            environment: {
+                CRAWLER_QUEUE: params.crawlerQueue.queueUrl,
+            },
+        })
+
+        params.crawlerQueue.grantSendMessages(triggerCrawlLambda)
+
+        crawlRoute.addMethod('PUT', new LambdaIntegration(triggerCrawlLambda))
     }
 }

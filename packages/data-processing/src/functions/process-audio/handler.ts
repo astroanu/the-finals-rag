@@ -5,7 +5,7 @@ import { getEnvVar } from '../../env'
 export async function handler(event: S3Event): Promise<any> {
     const transcribeClient = new TranscribeClient()
 
-    const result = await Promise.all(
+    const result = await Promise.allSettled(
         event.Records.map((record) => {
             const s3Url = `s3://${record.s3.bucket.name}/${record.s3.object.key}`
 
