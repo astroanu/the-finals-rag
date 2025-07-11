@@ -7,7 +7,7 @@
         "cdk": "cdk"
     },
     "devDependencies": {
-        "@smithy/util-stream": "^3.0.9",
+        "@smithy/util-stream": "^4.0.0",
         "@types/aws-lambda": "^8.10.138",
         "@types/ffmpeg": "^1.0.7"
     },
