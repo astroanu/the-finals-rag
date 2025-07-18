@@ -133,11 +133,11 @@ export class DataProcessingStack extends cdk.NestedStack {
 
         const crawlerLambda = createLambdaFunction(this, 'CrawlerLambda', {
             entry: path.join(import.meta.dirname, './functions/crawler.ts'),
-            timeout: cdk.Duration.seconds(5),
+            timeout: cdk.Duration.minutes(5),
             events: [
                 new SqsEventSource(params.crawlerQueue, {
                     batchSize: 1,
-                    maxConcurrency: 2,
+                    maxConcurrency: 5,
                 }),
             ],
             environment: {

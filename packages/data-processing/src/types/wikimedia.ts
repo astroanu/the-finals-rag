@@ -16,6 +16,16 @@ export type CategoryMembersResponse = {
     }
 }
 
+export type WParseResponse = {
+    parse: {
+        title: string
+        pageid: number
+        text: {
+            '*': string
+        }
+    }
+}
+
 export type WCategoryMember = {
     pageid: number
     ns: number

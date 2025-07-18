@@ -36,7 +36,7 @@ export class PersistentStack extends cdk.NestedStack {
         })
 
         this.crawlerQueue = new Queue(this, 'CrawlerQueue', {
-            visibilityTimeout: cdk.Duration.minutes(1),
+            visibilityTimeout: cdk.Duration.minutes(10),
         })
 
         const knowledgeBaseRole = new iam.Role(this, 'KnowledgeBaseRole', {
