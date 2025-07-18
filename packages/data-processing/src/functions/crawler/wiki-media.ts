@@ -4,6 +4,7 @@ import {
     CategoryMembersResponse,
     WCategory,
     WCategoryMember,
+    WParseResponse,
 } from '../../types/wikimedia'
 import { Category, CategoryMember } from '../../types/crawler'
 
@@ -77,6 +78,20 @@ export class WikiMediaApiClient {
                 },
             })
             .then((result) => result.data)
+    }
+
+    public async getPageContentAsHtml(title: string) {
+        const content = await this.request({
+            action: 'parse',
+            page: title,
+            prop: 'text',
+        }).then((result) => result.data as WParseResponse)
+
+        return content.parse.text['*']
+            .replaceAll('\u003C', '<')
+            .replaceAll('\u003E', '>')
+            .replaceAll('\"', '"')
+            .replaceAll('\n', '')
     }
 
     private request(params: object) {
