@@ -17,3 +17,6 @@ cdk.context.json
 # CDK
 cdk.context.json
 stack-output*.json
+
+# Local env files
+env/.env.loc
